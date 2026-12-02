@@ -48,24 +48,9 @@ namespace LogicLayer.Service
 
             return _productRepository.Search(cleanQuery);
         }
-
         public PagedResponse<Product> GetProducts(ProductFilter filter, int page)
         {
-            if (filter == null)
-            {
-                filter = ProductFilter.Empty();
-            }
-
-            IReadOnlyList<Product> allProducts = _productRepository.GetAll();
-            List<Product> filtered = new List<Product>();
-
-            foreach (Product product in allProducts)
-            {
-                if (filter.Matches(product))
-                {
-                    filtered.Add(product);
-                }
-            }
+            IReadOnlyList<Product> filtered = _productRepository.GetFiltered(filter);
 
             return PagedResponse<Product>.Create(filtered, page, ProductsPerPage);
         }

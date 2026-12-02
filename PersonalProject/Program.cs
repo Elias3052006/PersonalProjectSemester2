@@ -12,7 +12,7 @@ namespace PersonalProject
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
-
+            builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
 
             string connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 

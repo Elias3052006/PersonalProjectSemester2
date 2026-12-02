@@ -12,5 +12,6 @@ namespace LogicLayer.Interfaces
         void Add(Product product);
         IReadOnlyList<Product> GetAll();
         IReadOnlyList<Product> Search(string query);
+        IReadOnlyList<Product> GetFiltered(ProductFilter productFilter);
     }
 }

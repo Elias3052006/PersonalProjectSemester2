@@ -1,9 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using DataLayer.DataContext;
+﻿using DataLayer.DataContext;
 using LogicLayer.Domain;
 using LogicLayer.Interfaces;
 using MySqlConnector;
+using System;
+using System.Collections.Generic;
+using static System.Net.WebRequestMethods;
 
 namespace DataLayer.Repository
 {
@@ -154,6 +155,25 @@ namespace DataLayer.Repository
             }
 
             return photos.ToArray();
+        }
+        public IReadOnlyList<Product> GetFiltered(ProductFilter filter)
+        {
+            using var connection = _context.CreateConnection();
+            connection.Open();
+
+            string sql = "SELECT ProductId, Title, Description, Stock, OEM, Price, IsActive, BrandId, CategoryId " +
+                 "FROM product " +
+                 "WHERE IsActive = 1 " +
+                 "AND (@CategoryId IS NULL OR CategoryId = @CategoryId) " +
+                 "AND (@BrandId IS NULL OR BrandId = @BrandId) " +
+                 "AND (@MinPrice IS NULL OR Price >= @MinPrice) " +
+                 "AND (@MaxPrice IS NULL OR Price <= @MaxPrice);";
+            using var command = new MySqlCommand(@sql, connection);
+            command.Parameters.AddWithValue("@CategoryId", filter.CategoryId);
+            command.Parameters.AddWithValue("@BrandId", filter.BrandId);
+            command.Parameters.AddWithValue("@MinPrice", filter.MinPrice);
+            command.Parameters.AddWithValue("@MaxPrice", filter.MaxPrice);
+            return ReadProducts(command);
         }
     }
 }
