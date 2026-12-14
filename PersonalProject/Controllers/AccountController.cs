@@ -1,12 +1,18 @@
+using LogicLayer.Service;
 using Microsoft.AspNetCore.Mvc;
+using ViewLayer.Models;
 
 namespace ViewLayer.Controllers
 {
-    // Frontend only: these actions just serve the Login and Register pages.
-    // The POST actions (Login, Register, Logout) and the account settings page
-    // still have to be built together with the authentication backend.
     public class AccountController : Controller
     {
+        private readonly UserService _userService;
+
+        public AccountController(UserService userService)
+        {
+            _userService = userService;
+        }
+
         [HttpGet]
         public IActionResult Login()
         {
@@ -16,7 +22,27 @@ namespace ViewLayer.Controllers
         [HttpGet]
         public IActionResult Register()
         {
-            return View();
+            return View(new RegisterViewModel());
+        }
+
+        [HttpPost]
+        public IActionResult Register(RegisterViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            try
+            {
+                _userService.CreateUser(model.ToRequest());
+                return RedirectToAction("Login");
+            }
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+                return View(model);
+            }
         }
     }
 }
