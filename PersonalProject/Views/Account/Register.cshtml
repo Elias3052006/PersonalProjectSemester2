@@ -1,0 +1,57 @@
+@{
+    ViewData["Title"] = "Register";
+
+    string? returnUrl = Context.Request.Query["returnUrl"];
+}
+
+<div class="container">
+    <div class="auth">
+        <form class="auth-form" asp-controller="Account" asp-action="Register" method="post">
+            <h1>Register</h1>
+            <p class="lead">Create an account to place advertisements and order products.</p>
+
+            <div asp-validation-summary="ModelOnly"></div>
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+            <div class="field">
+                <label for="register-name">Name</label>
+                <input class="input" id="register-name" name="Name" type="text" required autocomplete="name" />
+            </div>
+
+            <div class="field">
+                <label for="register-email">Email</label>
+                <input class="input" id="register-email" name="Email" type="email" required autocomplete="email" />
+            </div>
+
+            <div class="field">
+                <label for="register-password">Password</label>
+                <input class="input" id="register-password" name="Password" type="password" required minlength="8" autocomplete="new-password" />
+            </div>
+
+            <div class="field">
+                <label for="register-confirm">Repeat password</label>
+                <input class="input" id="register-confirm" name="ConfirmPassword" type="password" required minlength="8" autocomplete="new-password" />
+            </div>
+
+            <button class="btn btn-primary" type="submit">Create account</button>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl">Log in</a>
+            </p>
+        </form>
+
+        <div class="auth-side">
+            <h2>With an account you can</h2>
+            <ul>
+                <li>Place advertisements for your parts</li>
+                <li>Order products from other sellers</li>
+            </ul>
+            <p>Browsing and searching the products stays open to everyone.</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

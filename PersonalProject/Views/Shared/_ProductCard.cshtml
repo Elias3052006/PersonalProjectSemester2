@@ -1,9 +1,46 @@
 ﻿@model Product
+@using System.Globalization
+@{
+    bool isAuthenticated = User.Identity?.IsAuthenticated == true;
+    bool inStock = Model.Stock > 0;
+    string? photoUrl = Model.Photos.Count > 0 ? Model.Photos[0].URL : null;
+    string price = "€ " + Model.Price.ToString("N2", new CultureInfo("nl-NL"));
 
-<div style="border:1px solid #333; padding:10px; width:220px;">
-    <img src="@Model.Photos[0].URL" alt="@Model.Title" style="width:100%; height:120px; object-fit:cover;" />
-    <div><strong>@Model.Title</strong></div>
-    <div>@Model.OEM</div>
-    <div>@Model.Brand.Name</div>
-    <div>@Model.Price.ToString("C")</div>
-</div>
+    // Ordering needs an account: guests go to the login page and return here afterwards.
+    string orderUrl = Url.Action("Create", "Order", new { productId = Model.ProductId })!;
+    string returnUrl = Context.Request.Path + Context.Request.QueryString;
+    string orderHref = isAuthenticated
+        ? orderUrl
+        : Url.Action("Login", "Account", new { returnUrl })!;
+}
+
+<article class="part">
+    <div class="part-photo @(photoUrl == null ? "is-missing" : "")">
+        @if (photoUrl != null)
+        {
+            <img src="@photoUrl" alt="@Model.Title" loading="lazy" />
+        }
+    </div>
+
+    <div class="part-body">
+        <h3 class="part-title">@Model.Title</h3>
+        <p class="part-oem">OEM @Model.OEM</p>
+        <p class="part-brand">@Model.Brand.Name</p>
+
+        <div class="part-foot">
+            <div class="part-price-row">
+                <span class="part-price">@price</span>
+                <span class="part-stock @(inStock ? "" : "is-out")">@(inStock ? $"{Model.Stock} in stock" : "Out of stock")</span>
+            </div>
+
+            @if (inStock)
+            {
+                <a class="btn btn-dark btn-sm btn-block" href="@orderHref">@(isAuthenticated ? "Order" : "Log in to order")</a>
+            }
+            else
+            {
+                <span class="btn btn-dark btn-sm btn-block" aria-disabled="true">Order</span>
+            }
+        </div>
+    </div>
+</article>

@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "Log in";
+
+    string? returnUrl = Context.Request.Query["returnUrl"];
+}
+
+<div class="container">
+    <div class="auth">
+        <form class="auth-form" asp-controller="Account" asp-action="Login" method="post">
+            <h1>Log in</h1>
+            <p class="lead">@(string.IsNullOrEmpty(returnUrl) ? "Welcome back." : "Log in to continue.")</p>
+
+            <div asp-validation-summary="ModelOnly"></div>
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+            <div class="field">
+                <label for="login-email">Email</label>
+                <input class="input" id="login-email" name="Email" type="email" required autocomplete="email" />
+            </div>
+
+            <div class="field">
+                <label for="login-password">Password</label>
+                <input class="input" id="login-password" name="Password" type="password" required autocomplete="current-password" />
+            </div>
+
+            <button class="btn btn-primary" type="submit">Log in</button>
+
+            <p class="auth-switch">
+                No account yet?
+                <a asp-controller="Account" asp-action="Register" asp-route-returnUrl="@returnUrl">Register</a>
+            </p>
+        </form>
+
+        <div class="auth-side">
+            <h2>When you need an account</h2>
+            <ul>
+                <li>Placing an advertisement</li>
+                <li>Ordering a product</li>
+            </ul>
+            <p>Browsing and searching the products stays open to everyone.</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

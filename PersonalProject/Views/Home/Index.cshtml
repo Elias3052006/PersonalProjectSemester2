@@ -1,8 +1,70 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Find car parts by OEM number";
+
+    bool isAuthenticated = User.Identity?.IsAuthenticated == true;
+    string addUrl = Url.Action("Add", "Product")!;
+    string addAdvertisementUrl = isAuthenticated
+        ? addUrl
+        : Url.Action("Login", "Account", new { returnUrl = addUrl })!;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <h1>Find the part by its OEM number.</h1>
+            <p class="hero-lead">
+                Search car parts by OEM number, title, brand or category. Browsing is open to everyone.
+                You only log in to place an advertisement or to order.
+            </p>
+
+            <form class="hero-search" asp-controller="Product" asp-action="Search" method="get" role="search">
+                <label class="visually-hidden" for="hero-query">Search parts</label>
+                <input class="input" id="hero-query" name="Query" type="search" required
+                       placeholder="OEM number, title, brand or category" autocomplete="off" />
+                <button class="btn btn-primary" type="submit">Search parts</button>
+            </form>
+
+            <p class="hero-aside">
+                Not sure what you need? <a asp-controller="Product" asp-action="Index">Browse all products</a>
+            </p>
+        </div>
+
+        <div class="tag-hang" aria-hidden="true">
+            <span class="tag-string"></span>
+            <div class="tag">
+                <span class="tag-hole"></span>
+                <div class="tag-oem">OEM</div>
+                <div class="tag-number">34116750</div>
+                <hr class="tag-rule" />
+                <div class="tag-name">Brake disc front</div>
+                <div class="tag-brand">Bosch</div>
+                <div class="tag-foot">
+                    <span class="tag-price">€ 49,95</span>
+                    <span class="tag-stock">In stock</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container">
+    <div class="paths">
+        <div class="path">
+            <h2>Looking for a part?</h2>
+            <p>
+                Open the overview without an account. Narrow it down by category, brand and price,
+                and log in when you are ready to order.
+            </p>
+            <a class="btn btn-dark" asp-controller="Product" asp-action="Index">Browse products</a>
+        </div>
+
+        <div class="path">
+            <h2>Got a part to sell?</h2>
+            <p>
+                Place an advertisement with a photo, OEM number, price and stock.
+                You need an account to publish it.
+            </p>
+            <a class="btn btn-primary" href="@addAdvertisementUrl">Place advertisement</a>
+        </div>
+    </div>
+</section>

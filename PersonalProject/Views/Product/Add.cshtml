@@ -1,59 +1,90 @@
 ﻿@model ViewLayer.Models.AddProductViewModel
+@{
+    ViewData["Title"] = "Place advertisement";
+}
 
-<form asp-action="Add" asp-controller="Product" method="post">
-    <div asp-validation-summary="ModelOnly"></div>
-
-    <div>
-        <label asp-for="Title">Titel</label>
-        <input asp-for="Title" />
-        <span asp-validation-for="Title"></span>
+<div class="container">
+    <div class="page-head">
+        <h1>Place advertisement</h1>
+        <p>Add a part to the product overview. Every field is required.</p>
     </div>
 
-    <div>
-        <label asp-for="Description">Beschrijving</label>
-        <input asp-for="Description" />
-        <span asp-validation-for="Description"></span>
-    </div>
+    <form class="ad" asp-action="Add" asp-controller="Product" method="post">
+        <div class="ad-photo">
+            <img data-photo-preview src="@Model.PhotoUrl" alt="Preview of the product photo" hidden />
+            <p data-photo-hint>Enter a photo URL below to see a preview.</p>
+        </div>
 
-    <div>
-        <label asp-for="Stock">Voorraad</label>
-        <input asp-for="Stock" />
-        <span asp-validation-for="Stock"></span>
-    </div>
+        <div class="ad-fields">
+            <div class="span-2">
+                <div asp-validation-summary="ModelOnly"></div>
+            </div>
 
-    <div>
-        <label asp-for="OEM">OEM</label>
-        <input asp-for="OEM" />
-        <span asp-validation-for="OEM"></span>
-    </div>
+            <div class="field span-2">
+                <label asp-for="Title">Title</label>
+                <input class="input" asp-for="Title" autocomplete="off" />
+                <span class="field-validation-error" asp-validation-for="Title"></span>
+            </div>
 
-    <div>
-        <label asp-for="Price">Prijs</label>
-        <input asp-for="Price" />
-        <span asp-validation-for="Price"></span>
-    </div>
+            <div class="field">
+                <label asp-for="OEM">OEM number</label>
+                <input class="input" asp-for="OEM" autocomplete="off" />
+                <span class="field-validation-error" asp-validation-for="OEM"></span>
+            </div>
 
-    <div>
-        <label asp-for="BrandId">Merk</label>
-        <select asp-for="BrandId" asp-items="Model.Brands">
-            <option value="">-- Kies een merk --</option>
-        </select>
-        <span asp-validation-for="BrandId"></span>
-    </div>
+            <div class="field">
+                <label asp-for="Stock">Stock</label>
+                <input class="input" asp-for="Stock" type="number" min="0" step="1" inputmode="numeric" />
+                <span class="field-validation-error" asp-validation-for="Stock"></span>
+            </div>
 
-    <div>
-        <label asp-for="CategoryId">Categorie</label>
-        <select asp-for="CategoryId" asp-items="Model.Categorys">
-            <option value="">-- Kies een categorie --</option>
-        </select>
-        <span asp-validation-for="CategoryId"></span>
-    </div>
+            <div class="field">
+                <label asp-for="CategoryId">Category</label>
+                <select class="select" asp-for="CategoryId" asp-items="Model.Categorys">
+                    <option value="">Choose a category</option>
+                </select>
+                <span class="field-validation-error" asp-validation-for="CategoryId"></span>
+            </div>
 
-    <div>
-        <label asp-for="PhotoUrl">Foto-url</label>
-        <input asp-for="PhotoUrl" />
-        <span asp-validation-for="PhotoUrl"></span>
-    </div>
+            <div class="field">
+                <label asp-for="BrandId">Brand</label>
+                <select class="select" asp-for="BrandId" asp-items="Model.Brands">
+                    <option value="">Choose a brand</option>
+                </select>
+                <span class="field-validation-error" asp-validation-for="BrandId"></span>
+            </div>
 
-    <button type="submit">Product toevoegen</button>
-</form>
+            <div class="field span-2">
+                <label asp-for="Description">Description</label>
+                <textarea class="textarea" asp-for="Description"></textarea>
+                <span class="field-validation-error" asp-validation-for="Description"></span>
+            </div>
+
+            <div class="field span-2">
+                <label asp-for="PhotoUrl">Photo URL</label>
+                <input class="input" asp-for="PhotoUrl" type="url" inputmode="url" placeholder="https://" data-photo-source />
+                <span class="field-validation-error" asp-validation-for="PhotoUrl"></span>
+            </div>
+        </div>
+
+        <aside class="ad-side panel">
+            <div class="field">
+                <label asp-for="Price">Price</label>
+                <div class="input-group">
+                    <span class="affix">€</span>
+                    <input class="input" asp-for="Price" inputmode="decimal" />
+                </div>
+                <span class="field-validation-error" asp-validation-for="Price"></span>
+            </div>
+
+            <button class="btn btn-primary" type="submit">Place advertisement</button>
+            <a class="btn btn-outline" asp-controller="Product" asp-action="Index">Cancel</a>
+
+            <p class="ad-note">The advertisement is visible to everyone in the product overview.</p>
+        </aside>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
