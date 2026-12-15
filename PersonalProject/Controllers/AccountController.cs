@@ -58,10 +58,19 @@ namespace ViewLayer.Controllers
                 model.ErrorMessage = "Email or password is invalid";
                 return View(model);
             }
-            else
+            HttpContext.Session.SetInt32("UserId", user.Id);
+            HttpContext.Session.SetString("Username", user.Name);
+            if (string.IsNullOrEmpty(returnUrl))
             {
-                return RedirectToAction("Index","Home");
+                return RedirectToAction("Index", "Home");
             }
+
+            if (!Url.IsLocalUrl(returnUrl))
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            return Redirect(returnUrl);
 
         }
     }

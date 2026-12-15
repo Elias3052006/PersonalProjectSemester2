@@ -1,8 +1,9 @@
 ﻿@{
+    
     string siteName = "Partsline";
     string? currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     string? currentAction = ViewContext.RouteData.Values["action"]?.ToString();
-    bool isAuthenticated = User.Identity?.IsAuthenticated == true;
+    bool isAuthenticated = Context.Session.GetInt32("UserId") != null;
 
     // Guests are sent to the login page and come back to the page they wanted.
     string addUrl = Url.Action("Add", "Product")!;

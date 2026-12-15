@@ -1,5 +1,6 @@
 ﻿using LogicLayer.Domain;
 using LogicLayer.Service;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using ViewLayer.Models;
@@ -46,6 +47,11 @@ namespace ViewLayer.Controllers
         [HttpGet]
         public IActionResult Add()
         {
+            if (!IsLoggedIn())
+            {
+                return RedirectToLogin();
+            }
+
             var model = new AddProductViewModel();
             FillLists(model);
             return View(model);
@@ -54,6 +60,11 @@ namespace ViewLayer.Controllers
         [HttpPost]
         public IActionResult Add(AddProductViewModel model)
         {
+            if (!IsLoggedIn())
+            {
+                return RedirectToLogin();
+            }
+
             if (!ModelState.IsValid)
             {
                 FillLists(model);
@@ -72,6 +83,16 @@ namespace ViewLayer.Controllers
                 FillLists(model);
                 return View(model);
             }
+        }
+
+        private bool IsLoggedIn()
+        {
+            return HttpContext.Session.GetInt32("UserId") != null;
+        }
+
+        private IActionResult RedirectToLogin()
+        {
+            return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("Add", "Product") });
         }
 
         private void FillLists(AddProductViewModel model)
