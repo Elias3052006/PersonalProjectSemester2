@@ -2,6 +2,7 @@
     ViewData["Title"] = "Log in";
 
     string? returnUrl = Context.Request.Query["returnUrl"];
+    returnUrl ??= ViewData["ReturnUrl"] as string;
 }
 
 <div class="container">

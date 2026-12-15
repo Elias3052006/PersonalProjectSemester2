@@ -51,8 +51,6 @@ namespace PersonalProject
             app.UseSession();        // na UseRouting, vóór MapControllerRoute
             app.UseAuthorization();
 
-            app.UseAuthorization();
-
             app.MapStaticAssets();
             app.MapControllerRoute(
                 name: "default",

@@ -46,32 +46,37 @@ namespace ViewLayer.Controllers
             }
         }
         [HttpPost]
-        public IActionResult Login(LoginViewModel model)
+        public IActionResult Login(LoginViewModel model, string? returnUrl = null)
         {
             if (!ModelState.IsValid)
             {
+                ViewData["ReturnUrl"] = returnUrl;
                 return View(model);
             }
+
             User? user = _userService.Login(model.Email, model.Password);
-            if (user == null) 
+            if (user == null)
             {
-                model.ErrorMessage = "Email or password is invalid";
+                ModelState.AddModelError(string.Empty, "Email or password is invalid");
+                ViewData["ReturnUrl"] = returnUrl;
                 return View(model);
             }
+
             HttpContext.Session.SetInt32("UserId", user.Id);
             HttpContext.Session.SetString("Username", user.Name);
-            if (string.IsNullOrEmpty(returnUrl))
+
+            if (Url.IsLocalUrl(returnUrl))
             {
-                return RedirectToAction("Index", "Home");
+                return Redirect(returnUrl);
             }
 
-            if (!Url.IsLocalUrl(returnUrl))
-            {
-                return RedirectToAction("Index", "Home");
-            }
-
-            return Redirect(returnUrl);
-
+            return RedirectToAction("Index", "Home");
+        }
+        [HttpPost]
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction("Index", "Home");
         }
     }
 }
