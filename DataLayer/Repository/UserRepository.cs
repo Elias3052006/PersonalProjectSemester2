@@ -44,5 +44,34 @@ namespace DataLayer.Repository
                 throw new ArgumentException("This email address is already in use");
             }
         }
+        public User? GetByEmail(string email)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(email);
+
+            using var connection = _context.CreateConnection();
+            connection.Open();
+
+            const string selectUser = @"
+        SELECT UserId, Name, Email, PasswordHash
+        FROM `user`
+        WHERE Email = @Email
+        LIMIT 1;";
+
+            using var command = new MySqlCommand(selectUser, connection);
+            command.Parameters.AddWithValue("@Email", email);
+
+            using var reader = command.ExecuteReader();
+
+            if (!reader.Read())
+            {
+                return null;
+            }
+
+            return new User(
+            reader.GetInt32("UserId"),
+            reader.GetString("Name"),
+            reader.GetString("Email"),
+            reader.GetString("PasswordHash"));
+        }
     }
 }

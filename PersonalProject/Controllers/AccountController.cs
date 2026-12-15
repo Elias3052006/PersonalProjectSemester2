@@ -1,6 +1,7 @@
 using LogicLayer.Service;
 using Microsoft.AspNetCore.Mvc;
 using ViewLayer.Models;
+using LogicLayer.Domain;
 
 namespace ViewLayer.Controllers
 {
@@ -16,7 +17,7 @@ namespace ViewLayer.Controllers
         [HttpGet]
         public IActionResult Login()
         {
-            return View();
+            return View(new LoginViewModel());
         }
 
         [HttpGet]
@@ -43,6 +44,25 @@ namespace ViewLayer.Controllers
                 ModelState.AddModelError(string.Empty, ex.Message);
                 return View(model);
             }
+        }
+        [HttpPost]
+        public IActionResult Login(LoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+            User? user = _userService.Login(model.Email, model.Password);
+            if (user == null) 
+            {
+                model.ErrorMessage = "Email or password is invalid";
+                return View(model);
+            }
+            else
+            {
+                return RedirectToAction("Index","Home");
+            }
+
         }
     }
 }

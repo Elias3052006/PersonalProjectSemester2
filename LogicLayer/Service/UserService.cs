@@ -26,5 +26,23 @@ namespace LogicLayer.Service
             User user = new User(request.Name, request.Email, passwordHash);
             _userRepository.Add(user);
         }
+        public User? Login(string Email, string password)
+        {
+            User? user = _userRepository.GetByEmail(Email);
+            if (user == null) 
+            {
+                return null;
+            }
+            bool passwordIsCorrect = BCrypt.Net.BCrypt.Verify(password, user.Password);
+
+            if (!passwordIsCorrect)
+            {
+                return null;
+            }
+            else
+            {
+                return user;
+            }
+        }
     }
 }
