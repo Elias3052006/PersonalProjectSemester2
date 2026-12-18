@@ -56,7 +56,7 @@ namespace ViewLayer.Controllers
                 model.Lines.Add(lineModel);
             }
 
-            model.Total = _cartService.GetTotal(lines);
+            model.Total = _cartService.GetCartTotal(lines);
 
             if (TempData["Error"] != null)
             {

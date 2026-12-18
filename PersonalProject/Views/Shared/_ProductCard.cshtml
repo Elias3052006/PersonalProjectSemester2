@@ -1,17 +1,19 @@
 ﻿@model Product
 @using System.Globalization
 @{
-    bool isAuthenticated = User.Identity?.IsAuthenticated == true;
     bool inStock = Model.Stock > 0;
     string? photoUrl = Model.Photos.Count > 0 ? Model.Photos[0].URL : null;
     string price = "€ " + Model.Price.ToString("N2", new CultureInfo("nl-NL"));
 
-    // Ordering needs an account: guests go to the login page and return here afterwards.
-    string orderUrl = Url.Action("Create", "Order", new { productId = Model.ProductId })!;
-    string returnUrl = Context.Request.Path + Context.Request.QueryString;
-    string orderHref = isAuthenticated
-        ? orderUrl
-        : Url.Action("Login", "Account", new { returnUrl })!;
+    // A seller cannot buy their own part, so the cart button is not shown for it.
+    int currentUserId = 0;
+    if (Context.Session.GetInt32("UserId") != null)
+    {
+        currentUserId = Context.Session.GetInt32("UserId").Value;
+    }
+    bool isOwnProduct = currentUserId == Model.SellerId;
+
+    int maxQuantity = Math.Min(Model.Stock, 100);
 }
 
 <article class="part">
@@ -33,13 +35,21 @@
                 <span class="part-stock @(inStock ? "" : "is-out")">@(inStock ? $"{Model.Stock} in stock" : "Out of stock")</span>
             </div>
 
-            @if (inStock)
+            @if (!inStock)
             {
-                <a class="btn btn-dark btn-sm btn-block" href="@orderHref">@(isAuthenticated ? "Order" : "Log in to order")</a>
+                <span class="btn btn-dark btn-sm btn-block" aria-disabled="true">Out of stock</span>
+            }
+            else if (isOwnProduct)
+            {
+                <span class="btn btn-outline btn-sm btn-block" aria-disabled="true">Your advertisement</span>
             }
             else
             {
-                <span class="btn btn-dark btn-sm btn-block" aria-disabled="true">Order</span>
+                <form class="part-cart" asp-controller="Cart" asp-action="Add" method="post">
+                    <input type="hidden" name="ProductId" value="@Model.ProductId" />
+                    <input class="input part-qty" type="number" name="Quantity" value="1" min="1" max="@maxQuantity" aria-label="Quantity" />
+                    <button class="btn btn-dark btn-sm" type="submit">Add to cart</button>
+                </form>
             }
         </div>
     </div>

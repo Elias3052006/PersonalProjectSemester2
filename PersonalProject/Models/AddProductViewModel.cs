@@ -31,9 +31,9 @@ namespace ViewLayer.Models
         [ValidateNever]
         public List<SelectListItem> Categorys { get; set; }
 
-        public CreateProductRequest ToRequest()
+        public CreateProductRequest ToRequest(int sellerId)
         {
-            return new CreateProductRequest(Title, Description, Stock, OEM, Price, BrandId, CategoryId, PhotoUrl);
+            return new CreateProductRequest(Title, Description, Stock, OEM, Price, BrandId, CategoryId, PhotoUrl, sellerId);
         }
     }
 }

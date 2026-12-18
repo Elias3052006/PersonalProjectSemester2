@@ -1,0 +1,84 @@
+﻿@model ViewLayer.Models.CartViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Cart";
+
+    bool isLoggedIn = Context.Session.GetInt32("UserId") != null;
+
+    string Money(decimal amount)
+    {
+        return "€ " + amount.ToString("N2", new CultureInfo("nl-NL"));
+    }
+}
+
+<div class="container">
+    <div class="page-head">
+        <h1>Cart</h1>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="validation-summary-errors" role="alert">@Model.ErrorMessage</div>
+    }
+
+    @if (Model.Lines.Count == 0)
+    {
+        <div class="empty">
+            <h2>Your cart is empty</h2>
+            <p>Add a few parts from the product overview.</p>
+            <a class="btn btn-primary" asp-controller="Product" asp-action="Index">Browse products</a>
+        </div>
+    }
+    else
+    {
+        <div class="cart">
+            <ul class="cart-list">
+                @foreach (CartLineViewModel line in Model.Lines)
+                {
+                    <li class="cart-line">
+                        <div class="cart-photo">
+                            @if (!string.IsNullOrEmpty(line.PhotoUrl))
+                            {
+                                <img src="@line.PhotoUrl" alt="@line.Title" loading="lazy" />
+                            }
+                        </div>
+
+                        <div class="cart-info">
+                            <h2>@line.Title</h2>
+                            <p class="cart-meta">@line.Quantity &times; @Money(line.UnitPrice)</p>
+                        </div>
+
+                        <div class="cart-line-end">
+                            <span class="cart-line-total">@Money(line.LineTotal)</span>
+
+                            <form asp-controller="Cart" asp-action="Remove" method="post">
+                                <input type="hidden" name="productId" value="@line.ProductId" />
+                                <button class="btn btn-outline btn-sm" type="submit">Remove</button>
+                            </form>
+                        </div>
+                    </li>
+                }
+            </ul>
+
+            <aside class="cart-summary panel">
+                <div class="cart-total-row">
+                    <span>Total</span>
+                    <span class="cart-total">@Money(Model.Total)</span>
+                </div>
+
+                <form asp-controller="Cart" asp-action="Checkout" method="post">
+                    <button class="btn btn-primary btn-block" type="submit">Place order</button>
+                </form>
+
+                <a class="btn btn-outline btn-block" asp-controller="Product" asp-action="Index">Continue shopping</a>
+
+                <p class="cart-note">An order can only contain parts from one seller.</p>
+
+                @if (!isLoggedIn)
+                {
+                    <p class="cart-note">You will be asked to log in when you place your order. Your cart is kept.</p>
+                }
+            </aside>
+        </div>
+    }
+</div>

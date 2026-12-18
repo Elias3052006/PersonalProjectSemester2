@@ -16,8 +16,9 @@ namespace LogicLayer.Request
         public int BrandId { get; }
         public int CategoryId { get; }
         public string PhotoUrl { get; }
+        public int SellerId { get; }
 
-        public CreateProductRequest(string title, string description, int stock, string oEM, decimal price, int brandId, int categoryId, string photoUrl)
+        public CreateProductRequest(string title, string description, int stock, string oEM, decimal price, int brandId, int categoryId, string photoUrl, int sellerId)
         {
             Title = title;
             Description = description;
@@ -27,6 +28,7 @@ namespace LogicLayer.Request
             BrandId = brandId;
             CategoryId = categoryId;
             PhotoUrl = photoUrl;
+            SellerId = sellerId;
         }
     }
 }

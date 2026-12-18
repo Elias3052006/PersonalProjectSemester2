@@ -58,6 +58,7 @@ namespace ViewLayer.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Add(AddProductViewModel model)
         {
             if (!IsLoggedIn())
@@ -70,10 +71,11 @@ namespace ViewLayer.Controllers
                 FillLists(model);
                 return View(model);
             }
+            int sellerId = HttpContext.Session.GetInt32("UserId").Value;
 
             try
             {
-                _productService.CreateProduct(model.ToRequest());
+                _productService.CreateProduct(model.ToRequest(sellerId));
 
                 return RedirectToAction("Add");
             }

@@ -27,8 +27,7 @@ namespace LogicLayer.Service
 
             Photo[] photos = { new Photo(1, request.PhotoUrl, 0) };
 
-            Product product = new Product(0, request.Title, request.Description, request.Stock, request.OEM, request.Price, true, category, brand, photos);
-
+            Product product = new Product(0, request.SellerId, request.Title, request.Description, request.Stock, request.OEM, request.Price, true, category, brand, photos);
             _productRepository.Add(product);
         }
 
