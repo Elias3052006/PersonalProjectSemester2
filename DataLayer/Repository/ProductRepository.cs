@@ -3,8 +3,7 @@ using LogicLayer.Domain;
 using LogicLayer.Interfaces;
 using MySqlConnector;
 using System;
-using System.Collections.Generic;
-using static System.Net.WebRequestMethods;
+
 
 namespace DataLayer.Repository
 {
@@ -22,6 +21,7 @@ namespace DataLayer.Repository
             _brandRepository = brandRepository;
             _categoryRepository = categoryRepository;
         }
+
         public void Add(Product product)
         {
             ArgumentNullException.ThrowIfNull(product);
@@ -33,12 +33,13 @@ namespace DataLayer.Repository
             try
             {
                 const string insertProduct = @"
-                    INSERT INTO product (Title, Description, Stock, OEM, Price, IsActive, BrandId, CategoryId)
-                    VALUES (@Title, @Description, @Stock, @OEM, @Price, @IsActive, @BrandId, @CategoryId);";
+                    INSERT INTO product (SellerId, Title, Description, Stock, OEM, Price, IsActive, BrandId, CategoryId)
+                    VALUES (@SellerId, @Title, @Description, @Stock, @OEM, @Price, @IsActive, @BrandId, @CategoryId);";
 
                 long productId;
                 using (var command = new MySqlCommand(insertProduct, connection, transaction))
                 {
+                    command.Parameters.AddWithValue("@SellerId", product.SellerId);
                     command.Parameters.AddWithValue("@Title", product.Title);
                     command.Parameters.AddWithValue("@Description", product.Description);
                     command.Parameters.AddWithValue("@Stock", product.Stock);
@@ -72,24 +73,48 @@ namespace DataLayer.Repository
                 throw;
             }
         }
+
+        public Product GetById(int productId)
+        {
+            using var connection = _context.CreateConnection();
+            connection.Open();
+
+            string sql = "SELECT ProductId, SellerId, Title, Description, Stock, OEM, Price, IsActive, BrandId, CategoryId " +
+                         "FROM product " +
+                         "WHERE ProductId = @ProductId;";
+
+            using var command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@ProductId", productId);
+
+            List<Product> products = ReadProducts(command);
+
+            if (products.Count == 0)
+            {
+                throw new KeyNotFoundException("Product met Id " + productId + " bestaat niet");
+            }
+
+            return products[0];
+        }
+
         public IReadOnlyList<Product> GetAll()
         {
             using var connection = _context.CreateConnection();
             connection.Open();
 
-            string sql = "SELECT ProductId, Title, Description, Stock, OEM, Price, IsActive, BrandId, CategoryId " +
+            string sql = "SELECT ProductId, SellerId, Title, Description, Stock, OEM, Price, IsActive, BrandId, CategoryId " +
                          "FROM product " +
                          "WHERE IsActive = 1;";
 
             using var command = new MySqlCommand(sql, connection);
             return ReadProducts(command);
         }
+
         public IReadOnlyList<Product> Search(string query)
         {
             using var connection = _context.CreateConnection();
             connection.Open();
 
-            string sql = "SELECT p.ProductId, p.Title, p.Description, p.Stock, p.OEM, p.Price, p.IsActive, p.BrandId, p.CategoryId " +
+            string sql = "SELECT p.ProductId, p.SellerId, p.Title, p.Description, p.Stock, p.OEM, p.Price, p.IsActive, p.BrandId, p.CategoryId " +
                          "FROM product p " +
                          "JOIN brand b ON b.BrandId = p.BrandId " +
                          "JOIN category c ON c.CategoryId = p.CategoryId " +
@@ -100,6 +125,28 @@ namespace DataLayer.Repository
             command.Parameters.AddWithValue("@Search", "%" + query + "%");
             return ReadProducts(command);
         }
+
+        public IReadOnlyList<Product> GetFiltered(ProductFilter filter)
+        {
+            using var connection = _context.CreateConnection();
+            connection.Open();
+
+            string sql = "SELECT ProductId, SellerId, Title, Description, Stock, OEM, Price, IsActive, BrandId, CategoryId " +
+                         "FROM product " +
+                         "WHERE IsActive = 1 " +
+                         "AND (@CategoryId IS NULL OR CategoryId = @CategoryId) " +
+                         "AND (@BrandId IS NULL OR BrandId = @BrandId) " +
+                         "AND (@MinPrice IS NULL OR Price >= @MinPrice) " +
+                         "AND (@MaxPrice IS NULL OR Price <= @MaxPrice);";
+
+            using var command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@CategoryId", filter.CategoryId);
+            command.Parameters.AddWithValue("@BrandId", filter.BrandId);
+            command.Parameters.AddWithValue("@MinPrice", filter.MinPrice);
+            command.Parameters.AddWithValue("@MaxPrice", filter.MaxPrice);
+            return ReadProducts(command);
+        }
+
         private List<Product> ReadProducts(MySqlCommand command)
         {
             List<Product> products = new List<Product>();
@@ -117,6 +164,7 @@ namespace DataLayer.Repository
 
                 Product product = new Product(
                     productId,
+                    reader.GetInt32("SellerId"),
                     reader.GetString("Title"),
                     reader.GetString("Description"),
                     reader.GetInt32("Stock"),
@@ -155,25 +203,6 @@ namespace DataLayer.Repository
             }
 
             return photos.ToArray();
-        }
-        public IReadOnlyList<Product> GetFiltered(ProductFilter filter)
-        {
-            using var connection = _context.CreateConnection();
-            connection.Open();
-
-            string sql = "SELECT ProductId, Title, Description, Stock, OEM, Price, IsActive, BrandId, CategoryId " +
-                 "FROM product " +
-                 "WHERE IsActive = 1 " +
-                 "AND (@CategoryId IS NULL OR CategoryId = @CategoryId) " +
-                 "AND (@BrandId IS NULL OR BrandId = @BrandId) " +
-                 "AND (@MinPrice IS NULL OR Price >= @MinPrice) " +
-                 "AND (@MaxPrice IS NULL OR Price <= @MaxPrice);";
-            using var command = new MySqlCommand(@sql, connection);
-            command.Parameters.AddWithValue("@CategoryId", filter.CategoryId);
-            command.Parameters.AddWithValue("@BrandId", filter.BrandId);
-            command.Parameters.AddWithValue("@MinPrice", filter.MinPrice);
-            command.Parameters.AddWithValue("@MaxPrice", filter.MaxPrice);
-            return ReadProducts(command);
         }
     }
 }

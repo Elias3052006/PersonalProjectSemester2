@@ -1,12 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using DataLayer.DataContext;
+﻿using DataLayer.DataContext;
 using LogicLayer.Domain;
 using LogicLayer.Interfaces;
 using MySqlConnector;
+using System;
+
 
 namespace DataLayer.Repository
 {
@@ -44,6 +41,7 @@ namespace DataLayer.Repository
                 throw new ArgumentException("This email address is already in use");
             }
         }
+
         public User? GetByEmail(string email)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(email);
@@ -52,10 +50,10 @@ namespace DataLayer.Repository
             connection.Open();
 
             const string selectUser = @"
-        SELECT UserId, Name, Email, PasswordHash
-        FROM `user`
-        WHERE Email = @Email
-        LIMIT 1;";
+                SELECT UserId, Name, Email, PasswordHash
+                FROM `user`
+                WHERE Email = @Email
+                LIMIT 1;";
 
             using var command = new MySqlCommand(selectUser, connection);
             command.Parameters.AddWithValue("@Email", email);
@@ -68,10 +66,38 @@ namespace DataLayer.Repository
             }
 
             return new User(
-            reader.GetInt32("UserId"),
-            reader.GetString("Name"),
-            reader.GetString("Email"),
-            reader.GetString("PasswordHash"));
+                reader.GetInt32("UserId"),
+                reader.GetString("Name"),
+                reader.GetString("Email"),
+                reader.GetString("PasswordHash"));
+        }
+
+        public User GetById(int id)
+        {
+            using var connection = _context.CreateConnection();
+            connection.Open();
+
+            const string selectUser = @"
+                SELECT UserId, Name, Email, PasswordHash
+                FROM `user`
+                WHERE UserId = @UserId
+                LIMIT 1;";
+
+            using var command = new MySqlCommand(selectUser, connection);
+            command.Parameters.AddWithValue("@UserId", id);
+
+            using var reader = command.ExecuteReader();
+
+            if (!reader.Read())
+            {
+                throw new KeyNotFoundException("Gebruiker met Id " + id + " bestaat niet");
+            }
+
+            return new User(
+                reader.GetInt32("UserId"),
+                reader.GetString("Name"),
+                reader.GetString("Email"),
+                reader.GetString("PasswordHash"));
         }
     }
 }

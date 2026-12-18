@@ -5,6 +5,7 @@ public class Product
     private readonly List<Photo> _photos = new();
 
     public int ProductId { get; private set; }
+    public int SellerId { get; }
     public string Title { get; }
     public string Description { get; }
     public int Stock { get; private set; }
@@ -18,9 +19,11 @@ public class Product
         get { return _photos; }
     }
 
-    public Product(int productId, string title, string description, int stock, string oem,
+    public Product(int productId, int sellerId, string title, string description, int stock, string oem,
                    decimal price, bool isActive, Category category, Brand brand, Photo[] photos)
     {
+        if (sellerId < 1)
+            throw new ArgumentException("Verkoper is verplicht");
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("Titel is verplicht");
         if (string.IsNullOrWhiteSpace(description))
@@ -41,6 +44,7 @@ public class Product
             throw new ArgumentException("Minstens één foto is verplicht");
 
         ProductId = productId;
+        SellerId = sellerId;
         Title = title;
         Description = description;
         Stock = stock;
@@ -65,5 +69,19 @@ public class Product
     public void Deactivate()
     {
         IsActive = false;
+    }
+
+    public void DecreaseStock(int quantity)
+    {
+        if (quantity < 1)
+        {
+            throw new ArgumentException("Aantal moet minstens 1 zijn");
+        }
+        if (quantity > Stock)
+        {
+            throw new ArgumentException("Er is onvoldoende voorraad");
+        }
+
+        Stock = Stock - quantity;
     }
 }

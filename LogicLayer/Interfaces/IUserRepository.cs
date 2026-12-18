@@ -11,5 +11,6 @@ namespace LogicLayer.Interfaces
     {
         void Add(User user);
         User? GetByEmail(string email);
+        User GetById(int id);
     }
 }
